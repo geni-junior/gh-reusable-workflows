@@ -8,45 +8,38 @@ on:
         required: true
         type: string
       ambiente:
-        description: "Ambiente recebido do caller"
+        description: "Ambiente a usar"
         required: true
         type: string
-      app_url:
-        description: "URL recebida do environment do caller"
-        required: true
-        type: string
-    secrets:
-      token_app:
-        description: "Secret recebido do caller"
-        required: true
 
 jobs:
   hello:
     runs-on: ubuntu-latest
+    environment: ${{ inputs.ambiente }}
 
     steps:
-      - name: Mostrar contexto do workflow
+      - name: Mostrar contexto
         run: |
           echo "===== REUSABLE WORKFLOW ====="
-          echo "Repositorio atual: ${{ github.repository }}"
-          echo "Branch/Ref: ${{ github.ref }}"
-          echo "Executado por: ${{ github.actor }}"
+          echo "Repositorio: ${{ github.repository }}"
+          echo "Ref: ${{ github.ref }}"
+          echo "Actor: ${{ github.actor }}"
+          echo "Ambiente: ${{ inputs.ambiente }}"
           echo "============================="
 
-      - name: Mostrar dados recebidos
+      - name: Mostrar variavel do environment
         run: |
-          echo "Nome: ${{ inputs.nome }}"
-          echo "Ambiente: ${{ inputs.ambiente }}"
-          echo "APP_URL: ${{ inputs.app_url }}"
+          echo "APP_URL=${{ vars.APP_URL }}"
 
-      - name: Validar secret recebido
+      - name: Validar secret do environment
         env:
-          TOKEN_APP: ${{ secrets.token_app }}
+          TOKEN_APP: ${{ secrets.TOKEN_APP }}
         run: |
-          echo "Secret TOKEN_APP recebido com sucesso."
+          echo "Secret recebido do environment com sucesso"
           echo "Tamanho do token: ${#TOKEN_APP}"
 
       - name: Hello final
         run: |
-          echo "Hello World do ambiente ${{ inputs.ambiente }}"
-          echo "A URL configurada foi: ${{ inputs.app_url }}"
+          echo "Olá, ${{ inputs.nome }}!"
+          echo "Executando no ambiente ${{ inputs.ambiente }}"
+          echo "URL configurada: ${{ vars.APP_URL }}"
