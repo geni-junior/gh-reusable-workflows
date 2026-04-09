@@ -3,43 +3,32 @@ name: Hello Reusable Workflow
 on:
   workflow_call:
     inputs:
+      environment_git:
+        required: true
+        type: string
       nome:
-        description: "Nome da pessoa"
         required: true
         type: string
-      ambiente:
-        description: "Ambiente a usar"
+      app_url:
         required: true
         type: string
+    secrets:
+      token_app:
+        required: true
 
 jobs:
   hello:
     runs-on: ubuntu-latest
-    environment: ${{ inputs.ambiente }}
-
     steps:
-      - name: Mostrar contexto
+      - name: Mostrar dados
         run: |
-          echo "===== REUSABLE WORKFLOW ====="
-          echo "Repositorio: ${{ github.repository }}"
-          echo "Ref: ${{ github.ref }}"
-          echo "Actor: ${{ github.actor }}"
-          echo "Ambiente: ${{ inputs.ambiente }}"
-          echo "============================="
+          echo "Environment lógico: ${{ inputs.environment_git }}"
+          echo "Nome: ${{ inputs.nome }}"
+          echo "URL: ${{ inputs.app_url }}"
 
-      - name: Mostrar variavel do environment
-        run: |
-          echo "APP_URL=${{ vars.APP_URL }}"
-
-      - name: Validar secret do environment
+      - name: Validar secret
         env:
-          TOKEN_APP: ${{ secrets.TOKEN_APP }}
+          TOKEN_APP: ${{ secrets.token_app }}
         run: |
-          echo "Secret recebido do environment com sucesso"
+          echo "Secret recebido com sucesso"
           echo "Tamanho do token: ${#TOKEN_APP}"
-
-      - name: Hello final
-        run: |
-          echo "Olá, ${{ inputs.nome }}!"
-          echo "Executando no ambiente ${{ inputs.ambiente }}"
-          echo "URL configurada: ${{ vars.APP_URL }}"
