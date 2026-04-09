@@ -4,39 +4,49 @@ on:
   workflow_call:
     inputs:
       nome:
-        description: "Nome que será exibido"
+        description: "Nome da pessoa"
         required: true
         type: string
-
       ambiente:
-        description: "Ambiente informado pelo caller"
+        description: "Ambiente recebido do caller"
         required: true
         type: string
-
-      mensagem_extra:
-        description: "Mensagem opcional"
-        required: false
+      app_url:
+        description: "URL recebida do environment do caller"
+        required: true
         type: string
-        default: "Sem mensagem extra"
+    secrets:
+      token_app:
+        description: "Secret recebido do caller"
+        required: true
 
 jobs:
   hello:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Exibir contexto básico
+      - name: Mostrar contexto do workflow
         run: |
-          echo "===== WORKFLOW REUTILIZAVEL ====="
-          echo "Repositorio do reusable: ${{ github.repository }}"
+          echo "===== REUSABLE WORKFLOW ====="
+          echo "Repositorio atual: ${{ github.repository }}"
+          echo "Branch/Ref: ${{ github.ref }}"
           echo "Executado por: ${{ github.actor }}"
-          echo "Ref atual: ${{ github.ref }}"
-          echo "================================="
+          echo "============================="
 
-      - name: Exibir variaveis recebidas
+      - name: Mostrar dados recebidos
         run: |
-          echo "Olá, ${{ inputs.nome }}!"
+          echo "Nome: ${{ inputs.nome }}"
           echo "Ambiente: ${{ inputs.ambiente }}"
-          echo "Mensagem extra: ${{ inputs.mensagem_extra }}"
+          echo "APP_URL: ${{ inputs.app_url }}"
 
-      - name: Hello world final
-        run: echo "Hello World vindo do repositório reutilizável!"
+      - name: Validar secret recebido
+        env:
+          TOKEN_APP: ${{ secrets.token_app }}
+        run: |
+          echo "Secret TOKEN_APP recebido com sucesso."
+          echo "Tamanho do token: ${#TOKEN_APP}"
+
+      - name: Hello final
+        run: |
+          echo "Hello World do ambiente ${{ inputs.ambiente }}"
+          echo "A URL configurada foi: ${{ inputs.app_url }}"
